@@ -13,6 +13,10 @@ export default function CheckboxDemo() {
         <Label htmlFor="alerts">Usage alerts</Label>
       </div>
       <div className="flex items-center gap-3">
+        <Checkbox id="channels" defaultChecked="indeterminate" />
+        <Label htmlFor="channels">Some channels</Label>
+      </div>
+      <div className="flex items-center gap-3">
         <Checkbox id="beta" disabled />
         <Label htmlFor="beta">Beta features</Label>
       </div>

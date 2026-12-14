@@ -14,6 +14,7 @@ const tokens = [
   ["--accent", "Hover background for ghost buttons and menu items", "#eef0f2"],
   ["--border / --input", "Separators and form field borders", "#e3e6ea / #d5d9de"],
   ["--success / --warning / --destructive / --info", "Status colours for badges, alerts and trends", ""],
+  ["--chart-1 to --chart-5", "Chart series, in an order that stays readable for colour-blind people", ""],
   ["--sidebar*", "Sidebar surface and hover", ""],
   ["--radius", "Base radius. Cards use 2×, menus 1.5×", "1rem"],
   ["--font-body / --font-display", "Text and heading fonts", "Plus Jakarta Sans / Quicksand"],

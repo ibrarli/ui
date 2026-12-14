@@ -1,4 +1,7 @@
-import { Settings, Trash, User } from "apen-icons"
+"use client"
+
+import * as React from "react"
+import { Settings, Trash, User, UserPlus } from "apen-icons"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -9,10 +12,15 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
 export default function DropdownMenuDemo() {
+  const [showActivity, setShowActivity] = React.useState(true)
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -26,8 +34,19 @@ export default function DropdownMenuDemo() {
         <DropdownMenuItem>
           <Settings /> Settings <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
         </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <UserPlus /> Invite people
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem>By email</DropdownMenuItem>
+            <DropdownMenuItem>Copy link</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem defaultChecked>Show activity</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={showActivity} onCheckedChange={setShowActivity}>
+          Show activity
+        </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">
           <Trash /> Delete workspace
