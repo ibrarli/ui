@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14
+
+- Add 12 components, for 43 in total: alert dialog, calendar, chart, combobox, command, context menu, data table, date picker, file upload, sheet, stepper and toast.
+- Add a `loading` state to button, submenus and radio items to dropdown menu, and an indeterminate state to checkbox.
+- Add chart colours (`--chart-1` to `--chart-5`) to the light and dark themes. Projects set up earlier get the same colours without changing their CSS.
+- Rebuild the dashboard example with the chart, data table, command palette, pickers and toasts.
+- Keep docs typography out of the live previews.
+
 ## 0.2.2 — 2026-11-11
 
 - Fix the README banner on npm and GitHub by loading it from the published package.
