@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-14
+
+- Make text on its own tint readable: tinted badges, alert titles and icons, stat card trends and the active sidebar link now pass WCAG AA (4.5:1) in light and dark mode. They were as low as 1.7:1.
+- The theme CSS does not change, and the text still follows your own colours. To update a project, run `npx apen-ui@latest add badge alert stat-card sidebar --overwrite`. It replaces those files, so put back any edits you made to them.
+
 ## 0.3.0 — 2026-12-14
 
 - Add 12 components, for 43 in total: alert dialog, calendar, chart, combobox, command, context menu, data table, date picker, file upload, sheet, stepper and toast.
