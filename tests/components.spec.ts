@@ -21,6 +21,31 @@ async function expectCenteredIcons(sidebar: Locator) {
   })).toBeLessThanOrEqual(1.5)
 }
 
+/** The lowest text contrast among the elements, as painted: see-through backgrounds are laid over what is behind them. */
+async function lowestContrast(elements: Locator) {
+  return elements.evaluateAll((nodes) => {
+    const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!
+    const paint = (colors: string[]) => {
+      context.clearRect(0, 0, 1, 1)
+      for (const color of colors) {
+        context.fillStyle = color
+        context.fillRect(0, 0, 1, 1)
+      }
+      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    return Math.min(...nodes.map((node) => {
+      const backgrounds: string[] = []
+      for (let el: Element | null = node; el; el = el.parentElement) backgrounds.unshift(getComputedStyle(el).backgroundColor)
+      const [low, high] = [paint(backgrounds), paint([...backgrounds, getComputedStyle(node).color])].map(luminance).sort((a, b) => a - b)
+      return (high + 0.05) / (low + 0.05)
+    }))
+  })
+}
+
 for (const width of [1280, 1024, 768]) {
   test(`sidebar collapse keeps icons centered and content contained at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
@@ -326,6 +351,28 @@ test("button and checkbox expose loading and indeterminate states", async ({ pag
   await channels.click()
   await expect(channels).toBeChecked()
 })
+
+// Text on a tint of its own colour. Solid and brand badges are white on the brand colours by design.
+const tintedText = [
+  { component: "badge", selector: '[data-slot="badge"]', skip: /^(Solid|Brand)$/, count: 7 },
+  { component: "alert", selector: '[data-slot="alert-title"]', count: 2 },
+  { component: "stat-card", selector: '[data-slot="stat-card-trend"]', count: 2 },
+  { component: "sidebar", selector: '[data-slot="sidebar-menu-button"][data-active="true"]', count: 1 },
+]
+
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const { component, selector, skip, count } of tintedText) {
+    test(`tinted ${component} text is readable in ${colorScheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" })
+      await page.goto(`/docs/components/${component}`)
+      await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), colorScheme === "dark")
+      const all = page.getByRole("tabpanel", { name: "Preview" }).locator(selector)
+      const text = skip ? all.filter({ hasNotText: skip }) : all
+      await expect(text).toHaveCount(count)
+      await expect.poll(() => lowestContrast(text)).toBeGreaterThanOrEqual(4.5)
+    })
+  }
+}
 
 test("dropdown menu opens submenus by keyboard", async ({ page }) => {
   await page.goto("/docs/components/dropdown-menu")

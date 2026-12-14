@@ -326,7 +326,7 @@ function SidebarMenuButton({
         if (isMobile && !event.defaultPrevented) setOpenMobile(false)
       }}
       className={cn(
-        "flex h-10 w-full min-w-0 items-center gap-3 overflow-hidden rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-4 focus-visible:ring-ring/25 disabled:pointer-events-none disabled:opacity-50 data-[active=true]:bg-primary/10 data-[active=true]:font-semibold data-[active=true]:text-primary [&_svg]:size-4.5 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+        "flex h-10 w-full min-w-0 items-center gap-3 overflow-hidden rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-4 focus-visible:ring-ring/25 disabled:pointer-events-none disabled:opacity-50 data-[active=true]:bg-primary/10 data-[active=true]:font-semibold data-[active=true]:text-[color:color-mix(in_oklab,var(--primary)_50%,var(--sidebar-foreground))] [&_svg]:size-4.5 [&_svg]:shrink-0 [&>span:last-child]:truncate",
         "md:group-data-[collapsed=true]/sidebar:justify-center md:group-data-[collapsed=true]/sidebar:gap-0 md:group-data-[collapsed=true]/sidebar:px-0 md:group-data-[collapsed=true]/sidebar:[&>span]:sr-only",
         className
       )}
