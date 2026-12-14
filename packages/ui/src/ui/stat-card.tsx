@@ -95,13 +95,15 @@ function StatCardFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// The status colours are too light to read on their own tint. Mixed half and half with the text colour they pass
+// WCAG AA (4.5:1) in both themes and still follow your theme.
 const statCardTrendVariants = cva(
   "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums [&_svg]:size-2.5",
   {
     variants: {
       trend: {
-        up: "bg-success/12 text-success",
-        down: "bg-destructive/12 text-destructive",
+        up: "bg-success/12 text-[color:color-mix(in_oklab,var(--success)_50%,var(--foreground))]",
+        down: "bg-destructive/12 text-[color:color-mix(in_oklab,var(--destructive)_50%,var(--foreground))]",
         neutral: "bg-muted text-muted-foreground",
       },
     },
