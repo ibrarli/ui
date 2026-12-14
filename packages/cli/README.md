@@ -30,7 +30,7 @@ npx apen-ui@latest add button card sidebar
 Apen UI is a set of rounded, dashboard-ready React components in the Apen Apps style. It works like [shadcn/ui](https://ui.shadcn.com): there is no component library to install. The CLI copies each component's source into your project, so you own the code and can change anything.
 
 - **Rounded by design:** pill buttons, inputs and tabs, `rounded-3xl` cards, tonal surfaces and the Apen orange-to-blue gradient.
-- **Dashboard ready:** a collapsible sidebar, a floating navbar, stat cards and data tables come built in.
+- **Dashboard ready:** a collapsible sidebar, charts, a sortable data table, stat cards and a ⌘K command palette come built in.
 - **Add one at a time:** `add sidebar` brings in `button` and `tooltip` because the sidebar uses them, and nothing else.
 - **Familiar API:** the same composition, `data-slot` attributes and CSS variable names as shadcn/ui, with Radix underneath for accessibility.
 - **Built on:** React 19, Tailwind CSS v4, Radix UI, class-variance-authority and [apen-icons](https://www.npmjs.com/package/apen-icons).
@@ -76,12 +76,12 @@ The theme uses **Quicksand** for headings and **Plus Jakarta Sans** for text. Lo
 
 | Category | Components |
 | --- | --- |
-| Dashboard | `sidebar`, `navbar`, `stat-card` |
-| Forms | `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `select`, `radio-group`, `slider`, `toggle`, `toggle-group` |
+| Dashboard | `sidebar`, `navbar`, `stat-card`, `chart`, `data-table` |
+| Forms | `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `select`, `radio-group`, `slider`, `toggle`, `toggle-group`, `combobox`, `calendar`, `date-picker`, `file-upload` |
 | Display | `card`, `table`, `badge`, `avatar`, `skeleton`, `progress`, `separator`, `accordion`, `collapsible` |
-| Feedback | `alert`, `tooltip` |
-| Overlays | `dialog`, `dropdown-menu`, `popover` |
-| Navigation | `tabs`, `breadcrumb`, `pagination` |
+| Feedback | `alert`, `toast`, `tooltip` |
+| Overlays | `dialog`, `alert-dialog`, `sheet`, `dropdown-menu`, `context-menu`, `popover` |
+| Navigation | `command`, `tabs`, `breadcrumb`, `pagination`, `stepper` |
 
 Run `npx apen-ui list` to see them in the terminal, or `npx apen-ui add --all` to add everything.
 
@@ -110,6 +110,40 @@ export default function Dashboard() {
   )
 }
 ```
+
+Charts and tables take plain arrays:
+
+```tsx
+"use client"
+
+import { AreaChart } from "@/components/ui/chart"
+import { DataTable } from "@/components/ui/data-table"
+
+const revenue = [
+  { month: "Jan", total: 18200 },
+  { month: "Feb", total: 21400 },
+  { month: "Mar", total: 25600 },
+]
+
+export function Revenue() {
+  return (
+    <>
+      <AreaChart label="Revenue by month" data={revenue} index="month" series={[{ key: "total", label: "Revenue" }]} />
+      <DataTable
+        label="Revenue"
+        data={revenue}
+        getRowId={(row) => row.month}
+        columns={[
+          { id: "month", header: "Month", value: (row) => row.month },
+          { id: "total", header: "Revenue", align: "right", value: (row) => row.total },
+        ]}
+      />
+    </>
+  )
+}
+```
+
+For toasts, add `<Toaster />` once in your root layout and call `toast("Saved")` from any client component.
 
 The complete example lives in [`apps/www/app/dashboard`](https://github.com/ibrarli/ui/tree/main/apps/www/app/dashboard).
 
@@ -174,6 +208,7 @@ Or override variables by hand after the theme block:
 | `--card`, `--muted`, `--accent` | tonal surfaces, quiet fills, hover backgrounds |
 | `--border`, `--input` | hairlines and form borders |
 | `--success`, `--warning`, `--destructive`, `--info` | status colours |
+| `--chart-1` to `--chart-5` | chart series, in an order that stays readable for colour-blind people |
 | `--sidebar*` | sidebar surface, hover and border |
 | `--radius` | base radius; cards use 2×, menus 1.5× |
 | `--font-body`, `--font-display` | text and heading fonts (default Plus Jakarta Sans and Quicksand) |

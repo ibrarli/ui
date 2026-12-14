@@ -313,3 +313,362 @@ test("toggle groups support single and multiple selections with keyboard navigat
   await expect(styles.getByRole("button", { name: "List", exact: true })).toBeDisabled()
   await expectNoHorizontalOverflow(page)
 })
+
+test("button and checkbox expose loading and indeterminate states", async ({ page }) => {
+  await page.goto("/docs/components/button")
+  const saving = page.getByRole("tabpanel", { name: "Preview" }).getByRole("button", { name: "Saving" })
+  await expect(saving).toBeDisabled()
+  await expect(saving).toHaveAttribute("aria-busy", "true")
+
+  await page.goto("/docs/components/checkbox")
+  const channels = page.getByRole("tabpanel", { name: "Preview" }).getByRole("checkbox", { name: "Some channels" })
+  await expect(channels).toHaveAttribute("aria-checked", "mixed")
+  await channels.click()
+  await expect(channels).toBeChecked()
+})
+
+test("dropdown menu opens submenus by keyboard", async ({ page }) => {
+  await page.goto("/docs/components/dropdown-menu")
+  await page.getByRole("button", { name: "Open menu" }).focus()
+  await page.keyboard.press("Enter")
+  const trigger = page.getByRole("menuitem", { name: "Invite people" })
+  await expect(page.getByRole("menuitemcheckbox", { name: "Show activity" })).toBeChecked()
+  await page.keyboard.press("i")
+  await expect(trigger).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect(page.getByRole("menuitem", { name: "By email" })).toBeFocused()
+  await page.keyboard.press("ArrowLeft")
+  await expect(trigger).toBeFocused()
+})
+
+test("alert dialog ignores outside clicks and starts on the safe choice", async ({ page }) => {
+  await page.goto("/docs/components/alert-dialog")
+  const trigger = page.getByRole("tabpanel", { name: "Preview" }).getByRole("button", { name: "Delete workspace" })
+  await trigger.click()
+  const dialog = page.getByRole("alertdialog", { name: "Delete Acme Studio?" })
+  await expect(dialog.getByRole("button", { name: "Keep workspace" })).toBeFocused()
+  await page.mouse.click(5, 5)
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
+test("sheet keeps its footer in view on a short screen and restores focus", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 420 })
+  await page.goto("/docs/components/sheet")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  for (const side of ["right", "left", "top", "bottom"]) {
+    const trigger = preview.getByRole("button", { name: side })
+    await trigger.click()
+    const sheet = page.getByRole("dialog", { name: "Edit customer" })
+    await expect(sheet).toHaveAttribute("data-side", side)
+    await expect.poll(async () => {
+      const box = await sheet.boundingBox()
+      const save = await sheet.getByRole("button", { name: "Save changes" }).boundingBox()
+      return !!box && !!save && box.x >= 0 && box.y >= 0 && box.x + box.width <= 375 && box.y + box.height <= 420
+        && save.y + save.height <= box.y + box.height
+    }).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(sheet).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  }
+})
+
+test("toasts run actions, replace loading states and dismiss", async ({ page }) => {
+  await page.goto("/docs/components/toast")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  const toasts = page.locator('[data-slot="toast"][data-state="open"]')
+
+  await preview.getByRole("button", { name: "With action" }).click()
+  await expect(toasts).toHaveCount(1)
+  await toasts.getByRole("button", { name: "Undo" }).click()
+  await expect(toasts).toHaveCount(1)
+  await expect(toasts).toContainText("Invoice restored")
+  await toasts.getByRole("button", { name: "Dismiss" }).click()
+  await expect(page.locator('[data-slot="toast"]')).toHaveCount(0)
+
+  await preview.getByRole("button", { name: "Promise" }).click()
+  await expect(toasts).toHaveAttribute("data-variant", "loading")
+  await expect(toasts).toHaveAttribute("data-variant", "success")
+  await expect(toasts).toContainText("Exported 1,284 rows")
+
+  for (let count = 0; count < 5; count += 1) await preview.getByRole("button", { name: "Warning" }).click()
+  await expect(toasts).toHaveCount(4)
+})
+
+test("context menu stays on screen on mobile and keeps checked items", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 })
+  await page.goto("/docs/components/context-menu")
+  const area = page.getByRole("tabpanel", { name: "Preview" }).locator('[data-slot="context-menu-trigger"]')
+  await area.click({ button: "right" })
+  const menu = page.locator('[data-slot="context-menu-content"]')
+  await expect.poll(async () => {
+    const box = await menu.boundingBox()
+    return !!box && box.x >= 0 && box.x + box.width <= 375
+  }).toBe(true)
+  await menu.getByRole("menuitemradio", { name: "Blue" }).click()
+  await area.click({ button: "right" })
+  await expect(menu.getByRole("menuitemradio", { name: "Blue" })).toBeChecked()
+  await expect(menu.getByRole("menuitemcheckbox", { name: "Pin to sidebar" })).toBeChecked()
+})
+
+test("command palette opens with its shortcut, filters and runs a command", async ({ page }) => {
+  await page.goto("/docs/components/command")
+  await expect(page.getByRole("button", { name: "Open as a dialog" })).toBeVisible()
+  await page.keyboard.press("ControlOrMeta+k")
+  const dialog = page.getByRole("dialog", { name: "Command palette" })
+  const input = dialog.getByRole("combobox")
+  await expect(input).toBeFocused()
+  await input.fill("email")
+  await expect(dialog.getByRole("option")).toHaveCount(1)
+  await expect(dialog.getByRole("option", { name: "Inbox" })).toHaveAttribute("aria-selected", "true")
+  await input.fill("nothing here")
+  await expect(dialog.getByText("No commands found.")).toBeVisible()
+  await input.fill("invite")
+  await page.keyboard.press("Enter")
+  await expect(dialog).toHaveCount(0)
+  await page.keyboard.press("ControlOrMeta+k")
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("ControlOrMeta+k")
+  await expect(dialog).toHaveCount(0)
+})
+
+test("combobox searches, selects and clears by keyboard", async ({ page }) => {
+  await page.goto("/docs/components/combobox")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  const region = preview.getByRole("combobox", { name: "Region" })
+  await region.focus()
+  await page.keyboard.press("Enter")
+  await expect(region).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.type("brazil")
+  await expect(page.getByRole("option")).toHaveCount(1)
+  await page.keyboard.press("Enter")
+  await expect(region).toHaveText("São Paulo")
+  await expect(region).toHaveAttribute("aria-expanded", "false")
+  await expect(region).toBeFocused()
+
+  const reviewers = preview.getByRole("combobox", { name: "Reviewers" })
+  await reviewers.click()
+  await page.getByRole("option", { name: /Marco Rossi/ }).click()
+  await page.getByRole("option", { name: /Ada Obi/ }).click()
+  await expect(reviewers).toContainText("+1")
+  await page.getByRole("button", { name: "Clear" }).click()
+  await expect(reviewers).toHaveText("Add reviewers")
+})
+
+test("calendar moves by keyboard across months and respects disabled days", async ({ page }) => {
+  await page.goto("/docs/components/calendar")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  const single = preview.locator('[data-slot="calendar"]').first()
+  const day = (name: string) => single.getByRole("button", { name, exact: true })
+
+  await day("Thursday, December 10, 2026").focus()
+  await page.keyboard.press("ArrowDown")
+  await expect(day("Thursday, December 17, 2026")).toBeFocused()
+  await page.keyboard.press("Home")
+  await expect(day("Sunday, December 13, 2026")).toBeFocused()
+  await page.keyboard.press("PageDown")
+  await expect(day("Wednesday, January 13, 2027")).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(single.getByRole("gridcell", { selected: true })).toHaveText("13")
+  await single.getByRole("combobox", { name: "Year" }).selectOption("2024")
+  await single.getByRole("combobox", { name: "Month" }).selectOption("1")
+  await expect(day("Thursday, February 29, 2024")).toBeVisible()
+
+  const range = preview.locator('[data-slot="calendar"]').nth(1)
+  const selected = range.getByRole("gridcell", { selected: true })
+  await expect(selected).toHaveCount(10)
+  await range.getByRole("button", { name: "Sunday, December 20, 2026" }).click({ force: true })
+  await expect(selected).toHaveCount(10)
+  // Picking the later date first still gives an ordered range.
+  await range.getByRole("button", { name: "Friday, December 25, 2026" }).click()
+  await expect(selected).toHaveCount(1)
+  await range.getByRole("button", { name: "Tuesday, December 22, 2026" }).click()
+  await expect(selected).toHaveCount(4)
+})
+
+test("date pickers fill a form value, apply presets and fit on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 })
+  await page.goto("/docs/components/date-picker")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  const due = preview.getByRole("button", { name: "Due date" })
+  await due.click()
+  const day = page.getByRole("button", { name: "Wednesday, December 23, 2026" })
+  await day.click()
+  await expect(due).toHaveText("Dec 23, 2026")
+  await expect(due).toBeFocused()
+  await expect(preview.locator('input[name="due"]')).toHaveValue("2026-12-23")
+
+  const period = preview.getByRole("button", { name: "Report period" })
+  await period.click()
+  const panel = page.getByRole("dialog", { name: "Pick a date range" })
+  await expect.poll(async () => {
+    const box = await panel.boundingBox()
+    return !!box && box.x >= 0 && box.x + box.width <= 375
+  }).toBe(true)
+  await panel.getByRole("button", { name: "All November" }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(period).toHaveText("Nov 1, 2026 – Nov 30, 2026")
+  await expect(preview.locator('input[name="period-to"]')).toHaveValue("2026-11-30")
+  await expectNoHorizontalOverflow(page)
+})
+
+test("file upload rejects files, lists accepted ones and keeps the input in sync", async ({ page }) => {
+  await page.goto("/docs/components/file-upload")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  const input = preview.locator('input[type="file"]')
+  const inputFiles = () => input.evaluate((element) => [...((element as HTMLInputElement).files ?? [])].map((file) => file.name))
+
+  await input.setInputFiles([
+    { name: "guide.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(2048) },
+    { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.alloc(10) },
+    { name: "huge.png", mimeType: "image/png", buffer: Buffer.alloc(3 * 1024 * 1024) },
+  ])
+  await expect(preview.locator('[data-slot="file-upload-item"]')).toHaveCount(1)
+  await expect(preview.getByRole("alert")).toContainText("notes.txt: This file type is not accepted.")
+  await expect(preview.getByRole("alert")).toContainText("huge.png: Larger than 2 MB.")
+  expect(await inputFiles()).toEqual(["guide.pdf"])
+
+  // A drop adds to the list and to the input.
+  const transfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer()
+    data.items.add(new File(["x"], "photo.png", { type: "image/png" }))
+    return data
+  })
+  const dropzone = preview.locator('[data-slot="file-upload-dropzone"]')
+  await dropzone.dispatchEvent("dragenter", { dataTransfer: transfer })
+  await expect(dropzone).toHaveAttribute("data-dragging", "true")
+  await dropzone.dispatchEvent("drop", { dataTransfer: transfer })
+  await expect(preview.locator('[data-slot="file-upload-item"]')).toHaveCount(2)
+  await expect(preview.getByRole("alert")).toHaveCount(0)
+  expect(await inputFiles()).toEqual(["guide.pdf", "photo.png"])
+
+  await preview.getByRole("button", { name: "Remove guide.pdf" }).click()
+  await expect(preview.locator('[data-slot="file-upload-item"]')).toHaveCount(1)
+  expect(await inputFiles()).toEqual(["photo.png"])
+})
+
+test("stepper moves forward in order and back by clicking a step", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 })
+  await page.goto("/docs/components/stepper")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  const step = (name: RegExp) => preview.getByRole("button", { name })
+  await expect(preview.locator('[aria-current="step"]')).toContainText("Workspace")
+  await expect(step(/Billing/)).toBeDisabled()
+  await step(/Account/).click()
+  await expect(preview.getByRole("group", { name: /Account/ })).toContainText("Tell us who you are")
+  await preview.getByRole("button", { name: "Continue" }).click()
+  await preview.getByRole("button", { name: "Continue" }).click()
+  await preview.getByRole("button", { name: "Finish" }).click()
+  await expect(preview.getByText("You are all set.")).toBeVisible()
+  await expect(preview.locator('[data-slot="stepper-item"][data-state="complete"]')).toHaveCount(3)
+  await expectNoHorizontalOverflow(page)
+})
+
+test("charts read out values by keyboard, hide series and offer a table", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto("/docs/components/chart")
+  const preview = page.getByRole("tabpanel", { name: "Preview" })
+  const chart = preview.locator('[data-slot="chart"]').first()
+  const plot = chart.locator('[data-slot="chart-plot"]')
+  const tooltip = chart.locator('[data-slot="chart-tooltip"]')
+
+  await plot.focus()
+  await expect(chart.getByRole("status")).toHaveText("Aug: Subscriptions $36,400, Services $15,200")
+  await page.keyboard.press("ArrowLeft")
+  await expect(chart.getByRole("status")).toHaveText("Jul: Subscriptions $33,100, Services $13,900")
+  for (const key of ["Home", "End"]) {
+    await page.keyboard.press(key)
+    await expect.poll(async () => {
+      const [outer, inner] = [await plot.boundingBox(), await tooltip.boundingBox()]
+      return !!outer && !!inner && inner.x >= outer.x - 1 && inner.x + inner.width <= outer.x + outer.width + 1
+    }).toBe(true)
+  }
+  await page.keyboard.press("Escape")
+  await expect(tooltip).toHaveCount(0)
+
+  const services = chart.getByRole("button", { name: "Services" })
+  const servicesColor = await services.locator("span").evaluate((element) => getComputedStyle(element).backgroundColor)
+  await chart.getByRole("button", { name: "Subscriptions" }).click()
+  await plot.hover()
+  await expect(tooltip).not.toContainText("Subscriptions")
+  // Hiding a series never recolours the rest, and the last one cannot be hidden.
+  expect(await services.locator("span").evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(servicesColor)
+  await services.click()
+  await expect(services).toHaveAttribute("aria-pressed", "true")
+
+  await preview.getByRole("radio", { name: "Table" }).click()
+  await expect(chart.getByRole("table", { name: "Revenue by source" })).toBeVisible()
+  await expect(chart.getByRole("row", { name: /Aug/ })).toContainText("$36,400")
+  await expect(plot).toHaveCount(0)
+  await expectNoHorizontalOverflow(page)
+})
+
+test("data table sorts, searches, pages, hides columns and deletes selected rows", async ({ page }) => {
+  await page.goto("/docs/components/data-table")
+  const table = page.getByRole("tabpanel", { name: "Preview" }).locator('[data-slot="data-table"]')
+  const rows = table.locator("tbody tr")
+  const status = table.getByRole("status")
+  await expect(rows).toHaveCount(5)
+  await expect(status).toHaveText("1–5 of 23")
+
+  const amount = table.getByRole("button", { name: "Amount" })
+  const header = table.getByRole("columnheader", { name: "Amount" })
+  const amounts = async () => (await rows.locator("td:last-child").allInnerTexts()).map((text) => Number(text.replace(/[$,]/g, "")))
+  await amount.click()
+  await expect(header).toHaveAttribute("aria-sort", "ascending")
+  expect(await amounts()).toEqual([...(await amounts())].sort((a, b) => a - b))
+  await amount.click()
+  await expect(header).toHaveAttribute("aria-sort", "descending")
+  expect(await amounts()).toEqual([...(await amounts())].sort((a, b) => b - a))
+  await amount.click()
+  await expect(header).toHaveAttribute("aria-sort", "none")
+
+  await table.getByRole("button", { name: "Last page" }).click()
+  await expect(status).toHaveText("21–23 of 23")
+  await expect(table.getByRole("button", { name: "Next page" })).toBeDisabled()
+  const search = table.getByRole("searchbox", { name: "Search Invoices" })
+  await search.fill("globex paid")
+  await expect(status).toHaveText(/^1–\d of \d$/)
+  for (const text of await rows.allInnerTexts()) expect(text).toMatch(/Globex[\s\S]*Paid/)
+  await search.fill("zzz")
+  await expect(rows).toHaveText("No results found.")
+  await search.fill("")
+
+  const selectPage = table.getByRole("checkbox", { name: "Select all rows on this page" })
+  await table.getByRole("checkbox", { name: "Select row INV-1060" }).click()
+  await expect(selectPage).toHaveAttribute("aria-checked", "mixed")
+  await selectPage.click()
+  await table.getByRole("button", { name: "Next page" }).click()
+  await expect(selectPage).not.toBeChecked()
+  await table.getByRole("checkbox", { name: "Select row INV-1055" }).click()
+  await expect(table.getByText("6 selected")).toBeVisible()
+  await table.getByRole("button", { name: "Delete" }).click()
+  await expect(table.getByText("6 selected")).toHaveCount(0)
+  await expect(status).toHaveText("6–10 of 17")
+
+  await table.getByRole("button", { name: "Columns" }).click()
+  await page.getByRole("menuitemcheckbox", { name: "Customer" }).click()
+  await page.keyboard.press("Escape")
+  await expect(table.getByRole("columnheader", { name: "Customer" })).toHaveCount(0)
+})
+
+test("dashboard creates a project with the pickers inside a dialog", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto("/dashboard")
+  await page.getByRole("button", { name: "New project" }).click()
+  const dialog = page.getByRole("dialog", { name: "Create a project" })
+  await dialog.getByLabel("Name").fill("Q4 launch")
+  await dialog.getByRole("combobox", { name: "Team" }).click()
+  await page.keyboard.type("marco")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Escape")
+  await expect(dialog.getByRole("combobox", { name: "Team" })).toHaveText("Marco Rossi")
+  await dialog.getByRole("button", { name: "Launch date" }).click()
+  await page.keyboard.press("Enter")
+  await expect(dialog.locator('input[name="launch"]')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/)
+  await dialog.getByRole("button", { name: "Create project" }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('[data-slot="toast"]')).toContainText("Q4 launch created")
+})

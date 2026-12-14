@@ -14,6 +14,7 @@ export default function ButtonDemo() {
       <Button variant="secondary">Secondary</Button>
       <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
+      <Button loading>Saving</Button>
       <Button variant="destructive" size="icon" aria-label="Delete">
         <Trash />
       </Button>

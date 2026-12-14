@@ -34,7 +34,7 @@ const features = [
   {
     icon: PieChart,
     title: "Dashboard ready",
-    body: "Sidebar, navbar, stat cards and tables are first-class blocks, not something you build yourself.",
+    body: "Sidebar, charts, data table and command palette are first-class blocks, not something you build yourself.",
   },
   {
     icon: Bolt,

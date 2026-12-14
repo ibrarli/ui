@@ -22,6 +22,7 @@ export function ComponentPreview({
       </TabsList>
       <TabsContent value="preview">
         <div
+          data-preview=""
           className={cn(
             "flex min-h-72 w-full items-center justify-center overflow-hidden rounded-3xl bg-muted/70 bg-[radial-gradient(var(--input)_1px,transparent_1px)] [background-size:16px_16px]",
             wide ? "p-0" : "p-8 sm:p-12"

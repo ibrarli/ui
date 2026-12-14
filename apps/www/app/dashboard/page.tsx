@@ -1,31 +1,12 @@
-import { ArrowRight, Calendar, Folder, PieChart, Plus, Settings, Trash, User } from "apen-icons"
+import { ArrowRight, Calendar, Folder, PieChart, User } from "apen-icons"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Sparkline } from "@/components/ui/chart"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import {
   StatCard,
@@ -36,30 +17,20 @@ import {
   StatCardTrend,
   StatCardValue,
 } from "@/components/ui/stat-card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { AppSidebar } from "./app-sidebar"
+import { CommandMenu } from "./command-menu"
+import { NewProject } from "./new-project"
+import { OrdersTable } from "./orders-table"
+import { RevenueCard } from "./revenue-card"
 
 const stats = [
-  { label: "Revenue", value: "$48,290", change: "12.4%", trend: "up", icon: PieChart, variant: "brand" },
-  { label: "Customers", value: "2,184", change: "4.2%", trend: "up", icon: User, variant: "info" },
-  { label: "Projects", value: "64", change: "0%", trend: "neutral", icon: Folder, variant: "default" },
-  { label: "Churn", value: "1.8%", change: "0.3%", trend: "down", icon: Calendar, variant: "muted" },
+  { label: "Revenue", value: "$48,290", change: "12.4%", trend: "up", icon: PieChart, variant: "brand", history: [31, 35, 33, 39, 38, 43, 48] },
+  { label: "Customers", value: "2,184", change: "4.2%", trend: "up", icon: User, variant: "info", history: [1820, 1890, 1960, 1940, 2050, 2096, 2184] },
+  { label: "Projects", value: "64", change: "0%", trend: "neutral", icon: Folder, variant: "default", history: [58, 61, 63, 62, 65, 64, 64] },
+  { label: "Churn", value: "1.8%", change: "0.3%", trend: "down", icon: Calendar, variant: "muted", history: [2.9, 2.6, 2.7, 2.4, 2.2, 2.1, 1.8] },
 ] as const
-
-const revenue = [42, 58, 49, 66, 72, 61, 80, 74, 88, 92, 84, 100]
-const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
-
-const orders = [
-  { id: "#3042", customer: "Northwind", initials: "NW", plan: "Enterprise", status: "Paid", amount: "$2,400.00" },
-  { id: "#3041", customer: "Globex", initials: "GX", plan: "Growth", status: "Pending", amount: "$640.00" },
-  { id: "#3040", customer: "Initech", initials: "IN", plan: "Starter", status: "Paid", amount: "$120.00" },
-  { id: "#3039", customer: "Umbrella", initials: "UM", plan: "Growth", status: "Failed", amount: "$640.00" },
-  { id: "#3038", customer: "Hooli", initials: "HO", plan: "Enterprise", status: "Paid", amount: "$2,400.00" },
-] as const
-
-const statusVariant = { Paid: "success", Pending: "warning", Failed: "destructive" } as const
 
 const tasks = [
   { id: "t1", label: "Review Q3 invoices", done: true },
@@ -78,46 +49,9 @@ export default function DashboardPage() {
             <h1 className="truncate text-xl font-bold tracking-tight md:text-2xl">Good morning, Ibrar</h1>
             <p className="hidden text-sm text-muted-foreground sm:block">Here is what is happening across your workspace.</p>
           </div>
-          <Input placeholder="Search..." className="hidden w-56 lg:flex" />
+          <CommandMenu />
           <ThemeToggle />
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="brand" className="hidden sm:inline-flex">
-                <Plus /> New project
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Create a project</DialogTitle>
-                <DialogDescription>Projects group your customers, invoices and reports.</DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="project-name">Name</Label>
-                  <Input id="project-name" placeholder="Q4 launch" />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Plan</Label>
-                  <Select defaultValue="growth">
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="starter">Starter</SelectItem>
-                      <SelectItem value="growth">Growth</SelectItem>
-                      <SelectItem value="enterprise">Enterprise</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="ghost">Cancel</Button>
-                </DialogClose>
-                <Button>Create project</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+          <NewProject />
         </header>
 
         <div className="flex flex-col gap-4 p-4 md:gap-6 md:p-6">
@@ -136,7 +70,10 @@ export default function DashboardPage() {
                     <stat.icon />
                   </StatCardIcon>
                 </StatCardHeader>
-                <StatCardValue>{stat.value}</StatCardValue>
+                <div className="flex items-end justify-between gap-4">
+                  <StatCardValue>{stat.value}</StatCardValue>
+                  <Sparkline data={stat.history} className="h-8 max-w-24" />
+                </div>
                 <StatCardFooter>
                   <StatCardTrend trend={stat.trend}>{stat.change}</StatCardTrend>
                   vs last month
@@ -146,36 +83,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid gap-4 md:gap-6 xl:grid-cols-3">
-            <Card className="xl:col-span-2">
-              <CardHeader>
-                <CardTitle>Revenue</CardTitle>
-                <CardDescription>Monthly recurring revenue this year</CardDescription>
-                <CardAction>
-                  <Select defaultValue="2026">
-                    <SelectTrigger size="sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="2026">2026</SelectItem>
-                      <SelectItem value="2025">2025</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </CardAction>
-              </CardHeader>
-              <CardContent>
-                <div className="flex h-56 items-end gap-2 sm:gap-3" role="img" aria-label="Revenue grew from 42k in January to 100k in December">
-                  {revenue.map((value, index) => (
-                    <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                      <div
-                        className="w-full rounded-full bg-brand-gradient opacity-90 transition-opacity hover:opacity-100"
-                        style={{ height: `${value}%` }}
-                      />
-                      <span className="text-[11px] font-medium text-muted-foreground">{months[index]}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <RevenueCard className="xl:col-span-2" />
 
             <Card>
               <CardHeader>
@@ -221,55 +129,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <TabsContent value="orders">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Order</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Plan</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Amount</TableHead>
-                        <TableHead className="w-12" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {orders.map((order) => (
-                        <TableRow key={order.id}>
-                          <TableCell className="font-mono text-xs text-muted-foreground">{order.id}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <Avatar className="size-8">
-                                <AvatarFallback className="text-[11px]">{order.initials}</AvatarFallback>
-                              </Avatar>
-                              <span className="font-semibold">{order.customer}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground">{order.plan}</TableCell>
-                          <TableCell>
-                            <Badge variant={statusVariant[order.status]}>{order.status}</Badge>
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">{order.amount}</TableCell>
-                          <TableCell>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${order.id}`}>
-                                  <Settings />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem>View order</DropdownMenuItem>
-                                <DropdownMenuItem>Send receipt</DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem variant="destructive">
-                                  <Trash /> Refund
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <OrdersTable />
                 </TabsContent>
                 <TabsContent value="refunds">
                   <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-3xl bg-background text-center">

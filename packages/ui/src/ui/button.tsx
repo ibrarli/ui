@@ -43,19 +43,43 @@ function Button({
   variant,
   size,
   asChild = false,
+  loading = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /** Shows a spinner and disables the button. Ignored with asChild. */
+    loading?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
+  const isLoading = loading && !asChild
 
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      aria-busy={isLoading || undefined}
+      disabled={disabled || isLoading || undefined}
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        isLoading && "[&>svg]:hidden"
+      )}
       {...props}
-    />
+    >
+      {isLoading ? (
+        <>
+          <span
+            data-slot="button-spinner"
+            aria-hidden="true"
+            className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent"
+          />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 

@@ -66,10 +66,16 @@ try {
     "rewrites the toggle-group dependency alias"
   )
 
+  const comboboxOutput = run("add", "combobox")
+  for (const name of ["combobox", "command", "dialog", "popover"]) {
+    assert.ok(fs.existsSync(path.join(dir, `src/components/ui/${name}.tsx`)), `combobox installs ${name}`)
+  }
+  assert.ok(comboboxOutput.includes("cmdk"), "reports the cmdk package")
+
   run("add", "--all")
   const count = fs.readdirSync(path.join(dir, "src/components/ui")).length
-  assert.equal(count, 31, "--all writes every component")
-  for (const name of ["accordion", "breadcrumb", "pagination", "collapsible", "popover", "radio-group", "slider", "toggle", "toggle-group"]) {
+  assert.equal(count, 43, "--all writes every component")
+  for (const name of ["accordion", "breadcrumb", "pagination", "collapsible", "popover", "radio-group", "slider", "toggle", "toggle-group", "alert-dialog", "sheet", "toast", "context-menu", "command", "combobox", "calendar", "date-picker", "file-upload", "stepper", "chart", "data-table"]) {
     assert.ok(fs.existsSync(path.join(dir, `src/components/ui/${name}.tsx`)), `${name}.tsx installed`)
   }
 
