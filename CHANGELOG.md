@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-12-22
+
+- Add 20 components, for 63 in total: banner, button group, carousel, copy button, empty state, field, hover card, input group, input OTP, kbd, menubar, navigation menu, number input, password input with a strength meter, progress ring, rating, scroll area, spinner, tag input and timeline. They use only packages that earlier components already use.
+- Redesign the docs site: a new home page with a working preview, a full footer, ⌘K search, header menus for the docs and components, a docs menu on phones, breadcrumbs, previous and next links, a component list you can filter, a changelog page and a 404 page.
+- Show how to import each component, and link to its source and registry JSON.
+- Add a sitemap, robots.txt and a social image to the docs site.
+
 ## 0.3.1 — 2026-12-14
 
 - Make text on its own tint readable: tinted badges, alert titles and icons, stat card trends and the active sidebar link now pass WCAG AA (4.5:1) in light and dark mode. They were as low as 1.7:1.
