@@ -1,37 +1,33 @@
-import Link from "next/link"
-
 import { getComponentGroups } from "@/lib/registry"
+import { newComponents } from "@/lib/site"
+import { ComponentsGallery } from "@/components/components-gallery"
 import { PageHeader } from "../page-header"
 
-export const metadata = { title: "Components" }
+export const metadata = {
+  title: "Components",
+  description: "Every Apen UI component, by category. Add any of them with npx apen-ui add <name>.",
+}
 
 export default function ComponentsPage() {
-  const groups = getComponentGroups()
+  const groups = getComponentGroups().map((group) => ({
+    id: group.id,
+    label: group.label,
+    description: group.description,
+    items: group.items.map((item) => ({
+      name: item.name,
+      title: item.title,
+      description: item.description,
+      isNew: newComponents.has(item.name),
+    })),
+  }))
 
   return (
     <>
       <PageHeader
         title="Components"
-        description="Every component is a single file you can add on its own with npx apen-ui add <name>."
+        description="Every component is a single file you can add on its own with npx apen-ui add <name>. Pick one to see it working, with its code."
       />
-      {groups.map((group) => (
-        <section key={group.id}>
-          <h2>{group.label}</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {group.items.map((item) => (
-              <Link
-                key={item.name}
-                href={`/docs/components/${item.name}`}
-                data-slot="component-link"
-                className="group flex flex-col gap-1 rounded-3xl bg-card p-5 shadow-soft transition-colors hover:bg-primary/8"
-              >
-                <span className="font-heading font-bold group-hover:text-primary">{item.title}</span>
-                <span className="text-sm text-muted-foreground">{item.description}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
+      <ComponentsGallery groups={groups} />
     </>
   )
 }
