@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://ui.apenapps.com">Docs</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#components">Components</a> ·
   <a href="#cli">CLI</a> ·
@@ -30,7 +31,7 @@ npx apen-ui@latest add button card sidebar
 Apen UI is a set of rounded, dashboard-ready React components in the Apen Apps style. It works like [shadcn/ui](https://ui.shadcn.com): there is no component library to install. The CLI copies each component's source into your project, so you own the code and can change anything.
 
 - **Rounded by design:** pill buttons, inputs and tabs, `rounded-3xl` cards, tonal surfaces and the Apen orange-to-blue gradient.
-- **Dashboard ready:** a collapsible sidebar, charts, a sortable data table, stat cards and a ⌘K command palette come built in.
+- **Dashboard ready:** a collapsible sidebar, charts, a sortable data table, stat cards, progress rings, a timeline and a ⌘K command palette come built in.
 - **Add one at a time:** `add sidebar` brings in `button` and `tooltip` because the sidebar uses them, and nothing else.
 - **Familiar API:** the same composition, `data-slot` attributes and CSS variable names as shadcn/ui, with Radix underneath for accessibility.
 - **Built on:** React 19, Tailwind CSS v4, Radix UI, class-variance-authority and [apen-icons](https://www.npmjs.com/package/apen-icons).
@@ -76,14 +77,14 @@ The theme uses **Quicksand** for headings and **Plus Jakarta Sans** for text. Lo
 
 | Category | Components |
 | --- | --- |
-| Dashboard | `sidebar`, `navbar`, `stat-card`, `chart`, `data-table` |
-| Forms | `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `select`, `radio-group`, `slider`, `toggle`, `toggle-group`, `combobox`, `calendar`, `date-picker`, `file-upload` |
-| Display | `card`, `table`, `badge`, `avatar`, `skeleton`, `progress`, `separator`, `accordion`, `collapsible` |
-| Feedback | `alert`, `toast`, `tooltip` |
-| Overlays | `dialog`, `alert-dialog`, `sheet`, `dropdown-menu`, `context-menu`, `popover` |
-| Navigation | `command`, `tabs`, `breadcrumb`, `pagination`, `stepper` |
+| Dashboard | `sidebar`, `navbar`, `stat-card`, `chart`, `data-table`, `progress-ring`, `timeline` |
+| Forms | `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `select`, `radio-group`, `slider`, `toggle`, `toggle-group`, `combobox`, `calendar`, `date-picker`, `file-upload`, `field`, `input-group`, `input-otp`, `password-input`, `number-input`, `tag-input`, `rating`, `button-group`, `copy-button` |
+| Display | `card`, `table`, `badge`, `avatar`, `skeleton`, `progress`, `separator`, `accordion`, `collapsible`, `carousel`, `scroll-area`, `kbd` |
+| Feedback | `alert`, `toast`, `tooltip`, `banner`, `empty-state`, `spinner` |
+| Overlays | `dialog`, `alert-dialog`, `sheet`, `dropdown-menu`, `context-menu`, `popover`, `hover-card` |
+| Navigation | `command`, `tabs`, `breadcrumb`, `pagination`, `stepper`, `menubar`, `navigation-menu` |
 
-Run `npx apen-ui list` to see them in the terminal, or `npx apen-ui add --all` to add everything.
+That is 63 components. See each one working, with its code, at [ui.apenapps.com](https://ui.apenapps.com/docs/components). Run `npx apen-ui list` to see them in the terminal, or `npx apen-ui add --all` to add everything.
 
 A dashboard in a few lines:
 
