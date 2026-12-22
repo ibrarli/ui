@@ -19,6 +19,13 @@ const jakarta = Plus_Jakarta_Sans({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    url: siteConfig.url,
+  },
+  twitter: { card: "summary_large_image" },
   title: {
     default: `${siteConfig.name}: rounded components for dashboards`,
     template: `%s | ${siteConfig.name}`,
