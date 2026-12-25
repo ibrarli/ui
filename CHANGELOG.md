@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — 2026-12-25
+
+- Add 10 components, for 73 in total: avatar group, choice card, color picker, description list, heatmap, inline edit, table of contents, time picker, tree view and usage bar. They use only packages that earlier components already use.
+
 ## 0.4.0 — 2026-12-22
 
 - Add 20 components, for 63 in total: banner, button group, carousel, copy button, empty state, field, hover card, input group, input OTP, kbd, menubar, navigation menu, number input, password input with a strength meter, progress ring, rating, scroll area, spinner, tag input and timeline. They use only packages that earlier components already use.

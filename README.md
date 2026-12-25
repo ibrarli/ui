@@ -77,14 +77,14 @@ The theme uses **Quicksand** for headings and **Plus Jakarta Sans** for text. Lo
 
 | Category | Components |
 | --- | --- |
-| Dashboard | `sidebar`, `navbar`, `stat-card`, `chart`, `data-table`, `progress-ring`, `timeline` |
-| Forms | `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `select`, `radio-group`, `slider`, `toggle`, `toggle-group`, `combobox`, `calendar`, `date-picker`, `file-upload`, `field`, `input-group`, `input-otp`, `password-input`, `number-input`, `tag-input`, `rating`, `button-group`, `copy-button` |
-| Display | `card`, `table`, `badge`, `avatar`, `skeleton`, `progress`, `separator`, `accordion`, `collapsible`, `carousel`, `scroll-area`, `kbd` |
+| Dashboard | `sidebar`, `navbar`, `stat-card`, `chart`, `data-table`, `progress-ring`, `timeline`, `usage-bar`, `heatmap` |
+| Forms | `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `select`, `radio-group`, `slider`, `toggle`, `toggle-group`, `combobox`, `calendar`, `date-picker`, `file-upload`, `field`, `input-group`, `input-otp`, `password-input`, `number-input`, `tag-input`, `rating`, `button-group`, `copy-button`, `time-picker`, `color-picker`, `choice-card`, `inline-edit` |
+| Display | `card`, `table`, `badge`, `avatar`, `skeleton`, `progress`, `separator`, `accordion`, `collapsible`, `carousel`, `scroll-area`, `kbd`, `avatar-group`, `description-list`, `tree-view` |
 | Feedback | `alert`, `toast`, `tooltip`, `banner`, `empty-state`, `spinner` |
 | Overlays | `dialog`, `alert-dialog`, `sheet`, `dropdown-menu`, `context-menu`, `popover`, `hover-card` |
-| Navigation | `command`, `tabs`, `breadcrumb`, `pagination`, `stepper`, `menubar`, `navigation-menu` |
+| Navigation | `command`, `tabs`, `breadcrumb`, `pagination`, `stepper`, `menubar`, `navigation-menu`, `table-of-contents` |
 
-That is 63 components. See each one working, with its code, at [ui.apenapps.com](https://ui.apenapps.com/docs/components). Run `npx apen-ui list` to see them in the terminal, or `npx apen-ui add --all` to add everything.
+That is 73 components. See each one working, with its code, at [ui.apenapps.com](https://ui.apenapps.com/docs/components). Run `npx apen-ui list` to see them in the terminal, or `npx apen-ui add --all` to add everything.
 
 A dashboard in a few lines:
 
