@@ -42,6 +42,10 @@ export const registry = [
   { name: "rating", category: "forms", description: "Star rating on native radios, with a read-only mode for fractions." },
   { name: "button-group", category: "forms", description: "Join buttons, inputs and text into one pill." },
   { name: "copy-button", category: "forms", description: "Copy text to the clipboard with a tick and a spoken confirmation." },
+  { name: "time-picker", category: "forms", description: "Hours and minutes in a popover, in 12 or 24-hour time, with limits and steps." },
+  { name: "color-picker", category: "forms", description: "Colour area, hue slider, hex field and swatches, in a popover or inline." },
+  { name: "choice-card", category: "forms", description: "Large cards to choose one or many options, on native radios and checkboxes." },
+  { name: "inline-edit", category: "forms", description: "Text that turns into a field when you press it, with validation." },
 
   // Display
   { name: "badge", category: "display", description: "Small status pill in soft or solid tones." },
@@ -56,6 +60,9 @@ export const registry = [
   { name: "carousel", category: "display", description: "Slides on native scroll snapping, with buttons, dots and arrow keys." },
   { name: "scroll-area", category: "display", description: "Scrolling box with thin, rounded scrollbars in every browser." },
   { name: "kbd", category: "display", description: "Keyboard keys and shortcuts such as ⌘ K." },
+  { name: "avatar-group", category: "display", description: "Overlapping avatars with a count for the ones that don't fit." },
+  { name: "description-list", category: "display", description: "Names and values side by side or stacked, for the details of a record." },
+  { name: "tree-view", category: "display", description: "Nested files and folders with full keyboard support and type-ahead." },
 
   // Feedback & overlays
   { name: "alert", category: "feedback", description: "Callout for info, success, warning and errors." },
@@ -78,6 +85,7 @@ export const registry = [
   { name: "stepper", category: "navigation", description: "Progress through numbered steps, horizontal or vertical." },
   { name: "menubar", category: "navigation", description: "Desktop-style row of menus with checkbox, radio and submenu items." },
   { name: "navigation-menu", category: "navigation", description: "Site navigation with animated panels of links." },
+  { name: "table-of-contents", title: "Table of Contents", category: "navigation", description: "Links to the headings of a page that follow along as you scroll." },
 
   // Dashboard
   { name: "navbar", category: "dashboard", description: "Floating pill or full-width top navigation." },
@@ -87,4 +95,6 @@ export const registry = [
   { name: "data-table", category: "dashboard", description: "Table with search, sorting, selection, column menu and pages." },
   { name: "progress-ring", category: "dashboard", description: "Circular progress for goals and quotas, with a value in the middle." },
   { name: "timeline", category: "dashboard", description: "Events in order with status dots, for activity feeds and histories." },
+  { name: "usage-bar", category: "dashboard", description: "One bar split into parts against a limit, with a legend." },
+  { name: "heatmap", category: "dashboard", description: "A square for every day, darker for busier ones, with a keyboard readout." },
 ]
