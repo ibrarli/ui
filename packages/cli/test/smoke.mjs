@@ -74,7 +74,7 @@ try {
 
   run("add", "--all")
   const count = fs.readdirSync(path.join(dir, "src/components/ui")).length
-  assert.equal(count, 63, "--all writes every component")
+  assert.equal(count, 73, "--all writes every component")
   for (const name of ["accordion", "breadcrumb", "pagination", "collapsible", "popover", "radio-group", "slider", "toggle", "toggle-group", "alert-dialog", "sheet", "toast", "context-menu", "command", "combobox", "calendar", "date-picker", "file-upload", "stepper", "chart", "data-table"]) {
     assert.ok(fs.existsSync(path.join(dir, `src/components/ui/${name}.tsx`)), `${name}.tsx installed`)
   }
